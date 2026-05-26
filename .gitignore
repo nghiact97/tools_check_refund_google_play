@@ -1,0 +1,32 @@
+# Dependency directories
+node_modules/
+ui/venv/
+venv/
+.gradle/
+
+# PyInstaller & Node build folders
+build-tmp/
+build/
+dist/
+dist-desktop/
+*.spec
+!ui/GooglePlayRefundChecker.spec
+
+# Executables
+*.exe
+
+# Local configurations & secrets
+config.json
+service-account.json
+*.json.bak
+*.key
+
+# Python compiled cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Windows system files
+Thumbs.db
+ehthumbs.db
+Desktop.ini

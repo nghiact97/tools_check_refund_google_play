@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Play Refund Checker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Animated background -->
+  <div class="bg-gradient"></div>
+  <div class="bg-particles" id="particles"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-section">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 20.5V3.5C3 2.91 3.34 2.39 3.84 2.15L13.69 12L3.84 21.85C3.34 21.6 3 21.09 3 20.5Z" fill="#4CAF50"/>
+            <path d="M16.81 15.12L6.05 21.34L14.54 12.85L16.81 15.12Z" fill="#F44336"/>
+            <path d="M20.16 10.81C20.5 11.08 20.75 11.5 20.75 12C20.75 12.5 20.5 12.92 20.16 13.19L17.89 14.5L15.39 12L17.89 9.5L20.16 10.81Z" fill="#FFC107"/>
+            <path d="M6.05 2.66L16.81 8.88L14.54 11.15L6.05 2.66Z" fill="#2196F3"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="app-title">Google Play Refund Checker</h1>
+          <p class="app-subtitle">Kiểm tra giao dịch hoàn tiền (Voided Purchases API v3)</p>
+        </div>
+      </div>
+      <div class="header-badge">
+        <span class="badge-dot"></span>
+        <span>API v3</span>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Config Panel -->
+      <section class="config-panel glass-card">
+        <div class="panel-header">
+          <div class="panel-icon">⚙️</div>
+          <h2>Cấu Hình</h2>
+        </div>
+
+        <form id="refundForm" class="config-form">
+          <!-- Package Name -->
+          <div class="form-group">
+            <label for="packageName">
+              <span class="label-icon">📦</span>
+              Package Name
+              <span class="required">*</span>
+            </label>
+            <div class="input-wrapper">
+              <input 
+                type="text" 
+                id="packageName" 
+                name="packageName"
+                placeholder="vd: com.example.mygame" 
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <div class="input-hint">Lấy từ Google Play Console → App details</div>
+            </div>
+          </div>
+
+          <!-- Service Account File -->
+          <div class="form-group">
+            <label for="serviceAccount">
+              <span class="label-icon">🔑</span>
+              Service Account JSON
+              <span class="required">*</span>
+            </label>
+            <div class="file-upload-zone" id="dropZone">
+              <input type="file" id="serviceAccount" name="serviceAccount" accept=".json" hidden />
+              <div class="upload-content" id="uploadContent">
+                <div class="upload-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                </div>
+                <p class="upload-text">Kéo thả file <strong>service-account.json</strong> vào đây</p>
+                <p class="upload-subtext">hoặc click để chọn file</p>
+              </div>
+              <div class="file-selected" id="fileSelected" style="display:none">
+                <div class="file-info">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="file-icon-svg">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                  </svg>
+                  <div>
+                    <p class="file-name" id="fileName"></p>
+                    <p class="file-size" id="fileSize"></p>
+                  </div>
+                </div>
+                <button type="button" class="remove-file" id="removeFile" title="Xóa file">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="btn-submit" id="submitBtn">
+            <span class="btn-icon">🚀</span>
+            <span class="btn-text">Kiểm Tra Refund</span>
+            <span class="btn-loading" style="display:none">
+              <span class="spinner"></span>
+              Đang kiểm tra...
+            </span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Logs Panel -->
+      <section class="logs-panel glass-card" id="logsPanel" style="display:none">
+        <div class="panel-header">
+          <div class="panel-icon">📋</div>
+          <h2>Logs</h2>
+          <button class="btn-clear-logs" id="clearLogs" title="Xóa logs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+          </button>
+        </div>
+        <div class="logs-container" id="logsContainer"></div>
+      </section>
+
+      <!-- Error Panel -->
+      <section class="error-panel glass-card" id="errorPanel" style="display:none">
+        <div class="error-header">
+          <div class="error-icon-large" id="errorIcon">❌</div>
+          <div>
+            <h3 id="errorTitle"></h3>
+            <p id="errorMessage"></p>
+          </div>
+        </div>
+        <div class="error-solutions">
+          <h4>💡 Hướng dẫn xử lý:</h4>
+          <ol id="errorSolutions"></ol>
+        </div>
+      </section>
+
+      <!-- Results Panel -->
+      <section class="results-panel glass-card" id="resultsPanel" style="display:none">
+        <!-- Summary Cards -->
+        <div class="panel-header">
+          <div class="panel-icon">📊</div>
+          <h2>Kết Quả</h2>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card stat-total">
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-label">Tổng giao dịch hủy</div>
+          </div>
+          <div class="stat-card stat-pages">
+            <div class="stat-value" id="statPages">0</div>
+            <div class="stat-label">Số trang</div>
+          </div>
+          <div class="stat-card stat-range">
+            <div class="stat-value" id="statRange">-</div>
+            <div class="stat-label">Khoảng thời gian</div>
+          </div>
+        </div>
+
+        <!-- Reason Stats -->
+        <div class="chart-section" id="reasonStatsSection" style="display:none">
+          <h3>📊 Thống kê theo lý do hủy</h3>
+          <div class="chart-bars" id="reasonChart"></div>
+        </div>
+
+        <!-- Source Stats -->
+        <div class="chart-section" id="sourceStatsSection" style="display:none">
+          <h3>📊 Thống kê theo nguồn hủy</h3>
+          <div class="chart-bars" id="sourceChart"></div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState" style="display:none">
+          <div class="empty-icon">🎉</div>
+          <h3>Không có giao dịch bị hủy/refund!</h3>
+          <p>Trong 29 ngày qua không có giao dịch nào bị hủy. Đây là tin tốt!</p>
+        </div>
+
+        <!-- Purchases Table -->
+        <div class="table-section" id="tableSection" style="display:none">
+          <div class="table-header-bar">
+            <h3>📋 Chi tiết giao dịch</h3>
+            <button class="btn-export" id="exportBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Xuất JSON
+            </button>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Order ID</th>
+                  <th>Thời gian mua</th>
+                  <th>Thời gian hủy</th>
+                  <th>Lý do</th>
+                  <th>Nguồn</th>
+                  <th>SL</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Google Play Android Developer API v3 — Voided Purchases</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
